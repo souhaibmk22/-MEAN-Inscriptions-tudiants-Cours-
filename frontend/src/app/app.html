@@ -1,0 +1,221 @@
+<main class="page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">MEAN / Exercice 03</p>
+      <h1>Gestion des etudiants, cours et inscriptions</h1>
+      <p class="lead">
+        Une mini application complete pour manipuler les 3 modeles et afficher
+        directement les 4 resultats demandes dans l'enonce.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="secondary" (click)="refreshData()">
+        {{ loading ? 'Chargement...' : 'Rafraichir les donnees' }}
+      </button>
+      <p class="hint">Backend: http://localhost:3003</p>
+    </div>
+  </section>
+
+  @if (message) {
+    <section class="message" [class.error]="messageType === 'error'">
+      {{ message }}
+    </section>
+  }
+
+  <section class="forms-grid">
+    <article class="card">
+      <h2>Ajouter un etudiant</h2>
+      <form (ngSubmit)="addStudent()" class="stack">
+        <input [(ngModel)]="studentForm.nom" name="nom" placeholder="Nom complet" required />
+        <input
+          [(ngModel)]="studentForm.email"
+          name="email"
+          type="email"
+          placeholder="Email"
+          required
+        />
+        <button type="submit">Ajouter l'etudiant</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <h2>Ajouter un cours</h2>
+      <form (ngSubmit)="addCourse()" class="stack">
+        <input
+          [(ngModel)]="courseForm.intitule"
+          name="intitule"
+          placeholder="Intitule du cours"
+          required
+        />
+        <input
+          [(ngModel)]="courseForm.capacite"
+          name="capacite"
+          type="number"
+          min="1"
+          placeholder="Capacite"
+          required
+        />
+        <button type="submit">Ajouter le cours</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <h2>Ajouter une inscription</h2>
+      <form (ngSubmit)="addEnrollment()" class="stack">
+        <select [(ngModel)]="enrollmentForm.etudiant" name="etudiant" required>
+          @for (etudiant of etudiants; track etudiant._id) {
+            <option [value]="etudiant._id">{{ etudiant.nom }}</option>
+          }
+        </select>
+
+        <select [(ngModel)]="enrollmentForm.cours" name="cours" required>
+          @for (coursItem of cours; track coursItem._id) {
+            <option [value]="coursItem._id">{{ coursItem.intitule }}</option>
+          }
+        </select>
+
+        <input [(ngModel)]="enrollmentForm.date" name="date" type="date" required />
+        <button type="submit">Ajouter l'inscription</button>
+      </form>
+    </article>
+  </section>
+
+  <section class="results-grid">
+    <article class="panel wide">
+      <div class="panel-head">
+        <h2>1. Etudiants avec leurs cours</h2>
+        <span>{{ etudiantsAvecCours.length }} etudiants</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Etudiant</th>
+            <th>Email</th>
+            <th>Cours</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (etudiant of etudiantsAvecCours; track etudiant._id) {
+            <tr>
+              <td>{{ etudiant.nom }}</td>
+              <td>{{ etudiant.email }}</td>
+              <td>
+                @if (etudiant.cours.length) {
+                  <div class="tags">
+                    @for (coursItem of etudiant.cours; track coursItem._id) {
+                      <span>{{ coursItem.intitule }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="muted">Aucune inscription</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2>2. Cours avec effectif</h2>
+        <span>{{ coursAvecEffectif.length }} cours</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Cours</th>
+            <th>Capacite</th>
+            <th>Inscrits</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (coursItem of coursAvecEffectif; track coursItem._id) {
+            <tr>
+              <td>{{ coursItem.intitule }}</td>
+              <td>{{ coursItem.capacite }}</td>
+              <td>{{ coursItem.nombreEtudiants }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2>3. Etudiants non inscrits</h2>
+        <span>{{ etudiantsSansCours.length }} resultat(s)</span>
+      </div>
+
+      <ul class="clean-list">
+        @for (etudiant of etudiantsSansCours; track etudiant._id) {
+          <li>
+            <strong>{{ etudiant.nom }}</strong>
+            <span>{{ etudiant.email }}</span>
+          </li>
+        } @empty {
+          <li class="muted">Tous les etudiants ont au moins un cours.</li>
+        }
+      </ul>
+    </article>
+
+    <article class="panel wide">
+      <div class="panel-head">
+        <h2>4. Supprimer un etudiant + ses inscriptions</h2>
+        <span>{{ etudiants.length }} etudiants geres</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (etudiant of etudiants; track etudiant._id) {
+            <tr>
+              <td>{{ etudiant.nom }}</td>
+              <td>{{ etudiant.email }}</td>
+              <td>
+                <button type="button" class="danger" (click)="deleteStudent(etudiant._id)">
+                  Supprimer
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+
+    <article class="panel wide">
+      <div class="panel-head">
+        <h2>Inscriptions recentes</h2>
+        <span>{{ inscriptions.length }} inscription(s)</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Etudiant</th>
+            <th>Cours</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (inscription of inscriptions; track inscription._id) {
+            <tr>
+              <td>{{ inscription.etudiant.nom }}</td>
+              <td>{{ inscription.cours.intitule }}</td>
+              <td>{{ inscription.date | date: 'yyyy-MM-dd' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+  </section>
+</main>
